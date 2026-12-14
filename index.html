@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaora & Michael wedding planner</title>
+<meta name="claude:search" content="A private planning hub for two weddings in May 2028: a white wedding and a Nigerian traditional wedding. Compare venues with automatic cost math, track the budget and to-do timeline, manage the guest list and RSVPs, build a seating chart, and save attire colors and styles. Wine and coral design with gold accents, like a wedding planner dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a0f);--ink:light-dark(#1c1015,#f5ecef);--mute:light-dark(#6d5a61,#b9a3ab);--wine:light-dark(#5b1530,#3d0e21);--coral:light-dark(#d2482f,#f0735a);--gold:light-dark(#9a7019,#d9ac4a);--card:light-dark(#faf5f6,#1f1218);--line:light-dark(#eadbe0,#3a2630);--ok:light-dark(#1f7a4a,#5fcf8f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}h3{font-size:21px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--wine);color:#fbeef1;padding:28px 0 26px}
+header .sub{color:#f2c9d3;margin:8px 0 22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:14px}
+.wc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 18px}
+.wc h3{color:#fff}.wc .k{font-size:13px;color:#f2c9d3}.wc .v{font-size:15px}
+.wc dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0}.wc dt{color:#f2c9d3;font-size:14px}.wc dd{margin:0;font-size:15px}
+.cd b{display:block;font:700 clamp(44px,7vw,64px)/1 "Playfair Display",serif;color:#ffb3a3}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:13px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--coral)}
+main{padding:28px 0 60px}
+.lead{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--coral);border-color:var(--coral);color:#fff}
+button.x{min-height:36px;padding:4px 10px;font-size:13px;color:var(--mute)}
+button.x.arm{color:#fff;background:var(--bad);border-color:var(--bad)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:40px}
+textarea{min-height:70px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;background:transparent}.seg button.on{background:var(--wine);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.f .w{grid-column:1/-1}
+.math{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:15px}
+.math div{display:flex;justify-content:space-between;gap:10px}.math .t{font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.rows{display:grid;gap:8px;margin:12px 0}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:15px}
+.track{height:26px;background:var(--line);border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--coral)}.fill.g{background:var(--gold)}
+table{width:100%;border-collapse:collapse}th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;padding:6px}td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:38px;padding:6px 8px}
+.big{font:700 clamp(30px,5vw,42px)/1 "Playfair Display",serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0 18px}
+.stats .card{padding:14px 16px}.stats span{font-size:14px;color:var(--mute)}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ring{width:96px;height:96px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;font-weight:700;border:6px solid var(--gold);text-align:center;font-size:15px}
+.ring.full{border-color:var(--coral)}
+.who{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:3px 0;border-top:1px solid var(--line)}
+.who button{min-height:28px;padding:0 8px;font-size:12px}
+.sw{display:flex;gap:0;border-radius:10px;overflow:hidden;height:54px;margin:8px 0}.sw i{flex:1}
+.pal{cursor:pointer;text-align:start;background:var(--card);padding:10px}.pal.on{outline:3px solid var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button{min-height:40px;font-weight:500}.chips button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cl{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 4px;font-size:14px}.cl i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line)}.cl .x{min-height:28px;padding:0 8px}
+.addc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;margin:8px 0 12px}.addc input[type=color]{padding:2px;height:44px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+#board.drag{outline:3px dashed var(--coral)}
+.note{font-size:13px;color:var(--mute)}
+#status{font-size:13px;color:#f2c9d3;margin-top:14px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:90px minmax(0,1fr) 90px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute)}.stack td:empty{display:none}.f{grid-template-columns:minmax(0,1fr)}}
+#gate{position:fixed;inset:0;z-index:20;background:var(--wine);display:grid;place-items:center;padding:20px}
+#gate form{background:var(--bg);border-radius:16px;padding:28px;max-width:420px;width:100%}
+#gate h2{margin-bottom:10px}#gate p{color:var(--mute);margin:0 0 14px}#gate .err{color:var(--bad)}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div id="gate"><form id="gf"><h2>Our wedding planner</h2><p>Enter the passcode Adaora or Michael gave you.</p>
+<input id="gp" type="password" autocomplete="current-password" aria-label="Passcode" placeholder="Passcode"><p id="ge" class="err" style="margin-top:8px"></p>
+<button class="p" style="width:100%;margin-top:6px">Open planner</button></form></div>
+<header><div class="wrap">
+<h1 style="margin-bottom:22px">Adaora &amp; Michael Elesinmogun Wedding</h1>
+<div class="hero" id="hero"></div>
+<div id="status">Loading your plans…</div>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="main"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const VIEWS=[["overview","Overview"],["venues","Venues"],["budget","Budget"],["tasks","Timeline"],["guests","Guests"],["seating","Seating"],["looks","Looks"]];
+const W={white:"White wedding",trad:"Traditional wedding"};
+const COLS=["venues","budget","tasks","guests","tables","board"];
+const S={board:[],venues:[],budget:[],tasks:[],guests:[],tables:[],settings:{},looks:{}};
+const DEF={whiteDate:"",tradDate:"",whiteGuests:165,tradGuests:500,whiteBudget:0,tradBudget:0};
+let db=null,assets=null,upMsg="",dirty=false,seatW="white",venW="all",gFilter="",loaded=false;
+const $=s=>document.querySelector(s);
+const e=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const $$=v=>"$"+Math.round(v).toLocaleString("en-US");
+const set=()=>({...DEF,...S.settings});
+const view=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]==h)?h:"overview"};
+const parseD=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmtD=s=>{const d=parseD(s);return d?d.toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric",year:"numeric"}):"Date not set"};
+const daysTo=s=>{const d=parseD(s);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
+
+function venueMath(v){
+  const g=n(v.guests)||n(set()[v.wedding=="trad"?"tradGuests":"whiteGuests"]);
+  const food=n(v.perHead)*g, fb=Math.max(food,n(v.minSpend)), svc=fb*n(v.servicePct)/100;
+  const tax=fb*n(v.taxPct)/100, total=n(v.rental)+fb+svc+tax+n(v.extras);
+  return {g,food,fb,svc,tax,total,per:g?total/g:0,fits:!n(v.capacity)||n(v.capacity)>=g,minUp:fb>food};
+}
+const budTot=w=>S.budget.filter(b=>b.wedding==w||b.wedding=="both").reduce((a,b)=>{const k=b.wedding=="both"?.5:1;a.est+=n(b.est)*k;a.act+=n(b.actual)*k;a.paid+=n(b.paid)*k;return a},{est:0,act:0,paid:0});
+const inv=w=>S.guests.filter(g=>g.invite==w||g.invite=="both");
+const heads=(list,st)=>list.filter(g=>!st||g.rsvp==st).reduce((a,g)=>a+Math.max(1,n(g.party)),0);
+const venueFor=w=>{const vs=S.venues.filter(v=>v.wedding==w);return vs.find(v=>v.status=="Booked")||null};
+
+function hero(){
+  const s=set();
+  const card=w=>{const v=venueFor(w),b=budTot(w),cnt=S.venues.filter(x=>x.wedding==w).length;
+    return `<div class="wc"><h3>${W[w]}</h3><dl>
+    <dt>Date</dt><dd>${e(fmtD(s[w+"Date"]))}</dd>
+    <dt>Guests</dt><dd>${e(s[w+"Guests"])} planned · ${heads(inv(w))} invited · ${heads(inv(w),"Yes")} yes</dd>
+    <dt>Venue</dt><dd>${v?e(v.name):cnt?cnt+" under review":"Not started"}</dd>
+    <dt>Budget</dt><dd>${$$(b.est)} estimated${n(s[w+"Budget"])?" of "+$$(s[w+"Budget"]):""}</dd></dl></div>`};
+  const fs=[s.whiteDate,s.tradDate].filter(parseD).sort()[0];const first=fs||"2028-05-01";const d=daysTo(first);
+  $("#hero").innerHTML=card("trad")+card("white")+`<div class="wc cd"><span class="k">${fs?"Days until the first celebration":"Days until May 1, 2028"}</span><b>${d==null?"—":d.toLocaleString()}</b><span class="v">${S.tasks.filter(t=>t.done).length} of ${S.tasks.length} tasks done</span></div>`;
+}
+function navR(){const v=view();$("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" class="${k==v?"on":""}">${l}</a>`).join("")}
+
+const delBtn=(c,id)=>`<button class="x" data-del="${c}/${e(id)}">Remove</button>`;
+const inp=(c,o,f,type="text",ph="")=>`<input type="${type}" ${type=="number"?'inputmode="decimal" step="any"':""} data-c="${c}" data-id="${e(o.id)}" data-f="${f}" value="${e(o[f])}" placeholder="${e(ph)}" aria-label="${e(ph||f)}">`;
+const sel=(c,o,f,opts)=>`<select data-c="${c}" data-id="${e(o.id)}" data-f="${f}" aria-label="${f}">${opts.map(x=>{const [v,l]=Array.isArray(x)?x:[x,x];return `<option value="${e(v)}" ${String(o[f]??"")==v?"selected":""}>${e(l)}</option>`}).join("")}</select>`;
+const WOPT=[["trad","Traditional"],["white","White"]], WOPTB=[...WOPT,["both","Both"]];
+const fld=(lab,html,w)=>`<div class="${w?"w":""}"><label>${lab}</label>${html}</div>`;
+
+const R={
+overview(){
+  const s=set(),o={id:"main"};const si=(f,t)=>`<input type="${t}" data-c="settings" data-id="main" data-f="${f}" value="${e(s[f])}" aria-label="${f}">`;
+  const next=S.tasks.filter(t=>!t.done).sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,6);
+  return `<h2>The big picture</h2><p class="lead">Set the dates, guest targets and budget caps here. Every other tab does its math from these numbers.</p>
+  <div class="grid">${["trad","white"].map(w=>`<div class="card"><h3>${W[w]}</h3><div class="f">
+  ${fld("Date",si(w+"Date","date"))}${fld("Planned guests",si(w+"Guests","number"))}${fld("Budget cap ($)",si(w+"Budget","number"),1)}</div>
+  ${(()=>{const b=budTot(w),cap=n(s[w+"Budget"]);return cap?`<div class="row"><span>Estimated</span><div class="track"><div class="fill" style="width:${Math.min(100,b.est/cap*100)}%"></div></div><span>${Math.round(b.est/cap*100)}% of cap</span></div>`:`<p class="note">Add a budget cap to see how estimates compare.</p>`})()}
+  </div>`).join("")}
+  <div class="card"><h3>Up next</h3>${next.length?next.map(t=>`<div class="who"><span>${e(t.title)}</span><span class="note">${e(t.due||"")}</span></div>`).join(""):`<p class="note">Nothing open.</p>`}<p><a href="#tasks">See the full timeline</a></p></div></div>`;
+},
+venues(){
+  const s=set();const vs=S.venues.filter(v=>venW=="all"||v.wedding==venW);
+  const cmp=w=>{const l=S.venues.filter(v=>v.wedding==w).map(v=>({v,m:venueMath(v)}));if(!l.length)return"";const mx=Math.max(...l.map(x=>x.m.total),1);
+    return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>`<div class="row"><span>${e(v.name||"Unnamed")} (${m.g})</span><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><span>${$$(m.total)}</span></div>`).join("")}</div></div>`};
+  return `<h2>Venues</h2><p class="lead">Add each venue you look at and fill in the quote. The math uses the guest count on each venue, or the wedding's planned count if that is blank: food and drink per head (or the minimum spend if that is higher), plus service charge and tax on food and drink, rental and other fees.</p>
+  <div class="bar"><div class="seg">${[["all","All"],["trad","Traditional"],["white","White"]].map(([k,l])=>`<button data-venw="${k}" class="${venW==k?"on":""}">${l}</button>`).join("")}</div>
+  <button class="p" data-add="venues">Add a venue</button></div>
+  <div class="grid" style="margin-bottom:16px">${cmp("trad")}${cmp("white")}</div>
+  <div class="grid">${vs.map(v=>{const m=venueMath(v),c="venues";return `<div class="card">
+  <div class="bar" style="margin:0;justify-content:space-between"><span class="tag">${W[v.wedding]||""}</span>${delBtn(c,v.id)}</div>
+  <div class="f">${fld("Venue name",inp(c,v,"name","text","Venue name"),1)}
+  ${fld("For",sel(c,v,"wedding",WOPT))}${fld("Status",sel(c,v,"status",["Idea","Touring","Shortlist","Booked","Passed"]))}
+  ${fld("Neighborhood",inp(c,v,"area","text","e.g. Arlington"))}${fld("Max capacity",inp(c,v,"capacity","number"))}${fld("Guest count for this quote",inp(c,v,"guests","number","Planned: "+s[(v.wedding=="trad"?"trad":"white")+"Guests"]),1)}
+  ${fld("Rental fee ($)",inp(c,v,"rental","number"))}${fld("Food &amp; drink per guest ($)",inp(c,v,"perHead","number"))}
+  ${fld("Food &amp; drink minimum ($)",inp(c,v,"minSpend","number"))}${fld("Service charge (%)",inp(c,v,"servicePct","number"))}
+  ${fld("Tax (%)",inp(c,v,"taxPct","number"))}${fld("Other fees ($)",inp(c,v,"extras","number"))}
+  ${fld("Notes",`<textarea data-c="${c}" data-id="${e(v.id)}" data-f="notes" aria-label="notes">${e(v.notes)}</textarea>`,1)}</div>
+  <div class="math"><div><span>Food &amp; drink (${m.g} × ${$$(n(v.perHead))})</span><span>${$$(m.food)}</span></div>
+  ${m.minUp?`<div class="bad"><span>Raised to the minimum</span><span>${$$(m.fb)}</span></div>`:""}
+  <div><span>Rental</span><span>${$$(n(v.rental))}</span></div><div><span>Service charge</span><span>${$$(m.svc)}</span></div>
+  <div><span>Tax on food &amp; drink</span><span>${$$(m.tax)}</span></div><div><span>Other fees</span><span>${$$(n(v.extras))}</span></div>
+  <div class="t"><span>Estimated total</span><span>${$$(m.total)}</span></div>
+  <div><span>Per guest</span><span>${$$(m.per)}</span></div>
+  <div class="${m.fits?"ok":"bad"}"><span>Capacity</span><span>${n(v.capacity)?(m.fits?"Fits "+m.g:"Too small by "+(m.g-n(v.capacity))):"Not entered"}</span></div></div></div>`}).join("")||`<div class="card"><p>No venues yet. Add the first one you're considering and enter its quote.</p></div>`}</div>`;
+},
+budget(){
+  const c="budget";const t=w=>{const b=budTot(w),cap=n(set()[w+"Budget"]);return `<div class="card"><span>${W[w]}</span><div class="big">${$$(b.est)}</div><span>estimated · ${$$(b.act)} actual · ${$$(b.paid)} paid${cap?" · cap "+$$(cap):""}</span></div>`};
+  return `<h2>Budget</h2><p class="lead">Items marked "Both" are split evenly between the two weddings in the totals.</p>
+  <div class="stats">${t("trad")}${t("white")}</div><div class="bar"><button class="p" data-add="budget">Add a line</button></div>
+  <table class="stack"><thead><tr><th>Item</th><th>Wedding</th><th>Estimate ($)</th><th>Actual ($)</th><th>Paid ($)</th><th>Vendor / notes</th><th></th></tr></thead><tbody>
+  ${S.budget.slice().sort((a,b)=>String(a.wedding).localeCompare(b.wedding)||String(a.item).localeCompare(b.item)).map(b=>`<tr><td>${inp(c,b,"item")}</td><td>${sel(c,b,"wedding",WOPTB)}</td><td>${inp(c,b,"est","number")}</td><td>${inp(c,b,"actual","number")}</td><td>${inp(c,b,"paid","number")}</td><td>${inp(c,b,"notes")}</td><td>${delBtn(c,b.id)}</td></tr>`).join("")}</tbody></table>`;
+},
+tasks(){
+  const c="tasks";const l=S.tasks.slice().sort((a,b)=>String(a.due).localeCompare(String(b.due)));const done=l.filter(t=>t.done).length;
+  return `<h2>Timeline</h2><p class="lead">${done} of ${l.length} done. Sorted by the month it should be finished.</p>
+  <div class="row" style="max-width:620px"><span>Progress</span><div class="track"><div class="fill" style="width:${l.length?done/l.length*100:0}%"></div></div><span>${l.length?Math.round(done/l.length*100):0}%</span></div>
+  <div class="bar"><button class="p" data-add="tasks">Add a task</button></div>
+  <table class="stack"><thead><tr><th>Done</th><th>Task</th><th>Due month</th><th>Wedding</th><th>Owner</th><th></th></tr></thead><tbody>
+  ${l.map(t=>`<tr><td><input type="checkbox" style="width:24px;min-height:24px" data-c="${c}" data-id="${e(t.id)}" data-f="done" ${t.done?"checked":""} aria-label="done"></td><td>${inp(c,t,"title")}</td><td>${inp(c,t,"due","month")}</td><td>${sel(c,t,"wedding",WOPTB)}</td><td>${sel(c,t,"owner",["Both","Adaora","Michael","Family","Planner"])}</td><td>${delBtn(c,t.id)}</td></tr>`).join("")}</tbody></table>`;
+},
+guests(){
+  const c="guests";const q=gFilter.toLowerCase();const l=S.guests.filter(g=>!q||String(g.name).toLowerCase().includes(q)).sort((a,b)=>String(a.name).localeCompare(b.name));
+  const st=w=>`<div class="card"><span>${W[w]}</span><div class="big">${heads(inv(w))}</div><span>invited · ${heads(inv(w),"Yes")} yes · ${heads(inv(w),"No")} no · target ${e(set()[w+"Guests"])}</span></div>`;
+  return `<h2>Guest list</h2><p class="lead">One row per invitation. Party size counts the people on it. The wedding website's RSVPs will land here later.</p>
+  <div class="stats">${st("trad")}${st("white")}</div>
+  <div class="bar"><button class="p" data-add="guests">Add a guest</button><input id="gq" placeholder="Search names" style="max-width:260px" value="${e(gFilter)}" aria-label="Search guests"></div>
+  <table class="stack"><thead><tr><th>Name</th><th>Side</th><th>Invited to</th><th>Party</th><th>RSVP</th><th>Contact</th><th></th></tr></thead><tbody>
+  ${l.map(g=>`<tr><td>${inp(c,g,"name")}</td><td>${sel(c,g,"side",["Adaora","Michael","Both"])}</td><td>${sel(c,g,"invite",WOPTB)}</td><td>${inp(c,g,"party","number")}</td><td>${sel(c,g,"rsvp",["Pending","Yes","No","Maybe"])}</td><td>${inp(c,g,"contact")}</td><td>${delBtn(c,g.id)}</td></tr>`).join("")}</tbody></table>`;
+},
+seating(){
+  const w=seatW,f=w=="white"?"tableW":"tableT";const tabs=S.tables.filter(t=>t.wedding==w).sort((a,b)=>String(a.name).localeCompare(b.name,undefined,{numeric:true}));
+  const gl=inv(w).filter(g=>g.rsvp!="No");const un=gl.filter(g=>!tabs.some(t=>t.id==g[f]));
+  const opts=`<option value="">Pick a table</option>`+tabs.map(t=>`<option value="${e(t.id)}">${e(t.name)}</option>`).join("");
+  const seats=tabs.reduce((a,t)=>a+n(t.seats),0);
+  return `<h2>Seating chart</h2><p class="lead">Guests invited to this wedding who haven't declined. Each table counts party sizes against its seats.</p>
+  <div class="bar"><div class="seg">${WOPT.map(([k,l])=>`<button data-seatw="${k}" class="${w==k?"on":""}">${l}</button>`).join("")}</div><button class="p" data-addtable>Add a table</button><span class="note">${tabs.length} tables · ${seats} seats · ${heads(gl)} people to seat</span></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr)"><div class="card"><h3>Not seated yet (${heads(un)})</h3>
+  ${un.length?`<table class="stack"><thead><tr><th>Guest</th><th>Party</th><th>Seat at</th></tr></thead><tbody>${un.map(g=>`<tr><td>${e(g.name||"Unnamed")}</td><td>${Math.max(1,n(g.party))}</td><td><select data-c="guests" data-id="${e(g.id)}" data-f="${f}" aria-label="table">${opts}</select></td></tr>`).join("")}</tbody></table>`:`<p class="note">${gl.length?"Everyone has a seat.":"Add guests on the Guests tab first."}</p>`}</div></div>
+  <div class="tables" style="margin-top:16px">${tabs.map(t=>{const at=gl.filter(g=>g[f]==t.id),used=heads(at),cap=n(t.seats);
+    return `<div class="tbl"><div class="f" style="margin:0 0 6px">${fld("Table",inp("tables",t,"name"))}${fld("Seats",inp("tables",t,"seats","number"))}</div>
+    <div class="ring ${used>cap?"full":""}">${used} / ${cap}</div>
+    ${at.map(g=>`<div class="who"><span>${e(g.name||"Unnamed")}${n(g.party)>1?" +"+(n(g.party)-1):""}</span><button data-unseat="${e(g.id)}" data-f="${f}">Move</button></div>`).join("")}
+    <div style="text-align:end;margin-top:8px">${delBtn("tables",t.id)}</div></div>`}).join("")}</div>`;
+},
+looks(){
+  const L=S.looks;
+  const slot=([k,l,fixed])=>{const cs=fixed?[{hex:"#ffffff",name:"White"}]:(Array.isArray(L[k+"Colors"])?L[k+"Colors"]:[]);
+    return `<div class="card"><h3>${l}</h3><div class="cols">${cs.map((c,i)=>`<div class="cl"><i style="background:${/^#[0-9a-f]{6}$/i.test(c.hex)?c.hex:"#ccc"}"></i><span>${e(c.name||c.hex)}</span>${fixed?"":`<button class="x" data-rmcol="${k}" data-i="${i}" aria-label="Remove color">×</button>`}</div>`).join("")||`<p class="note">No colors yet.</p>`}</div>
+    ${fixed?"":`<div class="addc"><input type="color" id="c-${k}" value="#c2412d" aria-label="Pick a color"><input id="n-${k}" placeholder="Color name, e.g. coral" aria-label="Color name"><button data-addcol="${k}">Add a color</button></div>`}
+    <label>Notes</label><textarea data-c="looks" data-id="main" data-f="${k}Notes" aria-label="${l} notes">${e(L[k+"Notes"])}</textarea></div>`};
+  const bd=S.board.slice().sort((a,b)=>n(b.created)-n(a.created));
+  const boardH=`<div class="card" id="board"><div class="bar" style="margin:0 0 10px;justify-content:space-between"><h3>Things we like</h3>
+  ${db?`<label class="btn p" style="display:inline-flex;align-items:center;color:#fff;background:var(--coral);border-color:var(--coral);font-size:16px">Upload pictures<input type="file" id="up" accept="image/*" multiple hidden></label>`:`<span class="note">Connecting…</span>`}</div>
+  ${upMsg?`<p class="note">${e(upMsg)}</p>`:""}
+  ${bd.length?`<div class="pics">${bd.map(p=>`<figure><img src="${e(p.img||"")}" alt="${e(p.caption||"Inspiration photo")}" loading="lazy">
+  <div class="f" style="margin:8px 0 4px">${fld("Caption",inp("board",p,"caption","text","What we like about it"),1)}${fld("For",sel("board",p,"wedding",[["both","Both"],["white","White wedding"],["trad","Traditional"]]),1)}</div>
+  ${delBtn("board",p.id)}</figure>`).join("")}</div>`:`<p class="note">Drop in photos of dresses, agbada, decor, colors, anything you love. You can also drag pictures onto this box.</p>`}</div>`;
+  const sec=(t,list)=>`<h3 style="margin:26px 0 12px;font-size:24px">${t}</h3><div class="grid">${list.map(slot).join("")}</div>`;
+  return `<h2>Looks and colors</h2><p class="lead">Add the colors for each look as you decide them. Use the notes for fabric, style and accessories.</p>${boardH}
+  <h2 style="margin-top:22px;color:var(--coral)">White wedding</h2>
+  ${sec("Ceremony",[["groomSuit","Groom (suit)"],["groomsmenSuit","Groomsmen suits"],["brideDress","Bride dress",1],["bridesmaids","Bridesmaids dresses"]])}
+  ${sec("Reception",[["groomAgbada","Groom reception agbada"],["groomsmenRec","Groomsmen reception attire"],["brideRec","Bride reception dress"],["bridesmaidsRec","Bridesmaids reception"]])}
+  <h2 style="margin-top:34px;color:var(--coral)">Traditional wedding</h2>
+  ${sec("Looks",[["igboBride","Igbo look for bride"],["igboGroom","Igbo look for groom"],["yorubaBride","Yoruba look for bride"],["yorubaGroom","Yoruba look for groom"],["tradBridesmaids","Bridesmaids"],["tradGroomsmen","Groomsmen"]])}`;
+}};
+
+function render(){
+  hero();navR();
+  const a=document.activeElement;if(a&&$("#main").contains(a)&&a.matches("input,select,textarea")&&a.id!="gq"){dirty=true;return}
+  dirty=false;const v=view();
+  const gq=a&&a.id=="gq"?[a.selectionStart]:null;
+  $("#main").innerHTML=R[v]();
+  if(gq){const g=$("#gq");g.focus();g.setSelectionRange(gq[0],gq[0])}
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(dirty)render()},0));
+addEventListener("hashchange",()=>{dirty=false;$("#main").innerHTML="";render();scrollTo(0,0)});
+
+function status(t){$("#status").textContent=t}
+async function write(p,fn){if(!db){status("Not connected, so changes can't be saved right now.");return}
+  try{await fn(db.doc(p))}catch(err){status(err&&err.code=="invalid_argument"?"You have view-only access, so changes aren't saved.":"Couldn't save that change. Try again.")}}
+
+document.addEventListener("change",ev=>{const t=ev.target;
+  const {c,id,f}=t.dataset;if(!c)return;
+  let v=t.type=="checkbox"?t.checked:t.type=="number"?(t.value===""?"":n(t.value)):t.value;
+  if(c=="settings"){S.settings={...S.settings,[f]:v};write("settings/main",d=>d.set({...set()}));render();return}
+  if(c=="looks"){saveLooks({[f]:v});return}
+  write(c+"/"+id,d=>d.update({[f]:v}));
+});
+function saveLooks(p){S.looks={...S.looks,...p};const body={...S.looks};write("looks/main",d=>d.set(body));render()}
+document.addEventListener("input",ev=>{if(ev.target.id=="gq"){gFilter=ev.target.value;render()}});
+const NEW={venues:()=>({name:"",wedding:venW=="white"?"white":"trad",status:"Idea",capacity:"",rental:"",perHead:"",minSpend:"",servicePct:22,taxPct:10,extras:"",area:"",notes:"",created:Date.now()}),
+budget:()=>({item:"",wedding:"both",est:"",actual:"",paid:"",notes:""}),tasks:()=>({title:"",due:"",wedding:"both",owner:"Both",done:false}),
+guests:()=>({name:"",side:"Michael",invite:"both",party:1,rsvp:"Pending",contact:"",tableW:"",tableT:""})};
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.add){if(!db){status("Not connected, so new items can't be saved right now.");return}db.collection(d.add).add(NEW[d.add]()).catch(()=>status("Couldn't add that. Try again."))}
+  else if(d.addtable){const k=S.tables.filter(t=>t.wedding==seatW).length+1;db&&db.collection("tables").add({name:"Table "+k,seats:seatW=="trad"?10:8,wedding:seatW}).catch(()=>status("Couldn't add that."))}
+  else if(d.del){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Confirm";setTimeout(()=>{b.classList.remove("arm");b.textContent="Remove"},3000);return}
+    if(d.del.startsWith("board/")){const p=S.board.find(x=>"board/"+x.id==d.del);}
+    write(d.del,r=>r.delete())}
+  else if(d.unseat){write("guests/"+d.unseat,r=>r.update({[d.f]:""}))}
+  else if(d.venw){venW=d.venw;render()}else if(d.seatw){seatW=d.seatw;render()}
+  else if(d.addcol){const k=d.addcol,hex=$("#c-"+k).value,nm=$("#n-"+k).value.trim();const cur=Array.isArray(S.looks[k+"Colors"])?S.looks[k+"Colors"]:[];saveLooks({[k+"Colors"]:[...cur,{hex,name:nm||hex}]})}
+  else if(d.rmcol){const k=d.rmcol;const cur=(S.looks[k+"Colors"]||[]).filter((_,i)=>i!=+d.i);saveLooks({[k+"Colors"]:cur})}
+});
+
+async function upload(files){
+  if(!db){upMsg="Not connected yet.";render();return}
+  const list=[...files].filter(f=>f.type.startsWith("image/"));let done=0,fail=0;
+  for(const f of list){upMsg=`Uploading ${done+1} of ${list.length}…`;render();
+    try{const img=await shrink(f);await db.collection("board").add({img,caption:"",wedding:"both",created:Date.now()});done++}
+    catch(err){fail++;if(err&&err.message)upMsg=err.message}}
+  upMsg=fail?`${done} uploaded, ${fail} couldn't be uploaded.`:"";render();
+}
+document.addEventListener("change",ev=>{if(ev.target.id=="up"){upload(ev.target.files);ev.target.value=""}},true);
+document.addEventListener("dragover",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.add("drag")}});
+document.addEventListener("dragleave",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b)b.classList.remove("drag")});
+document.addEventListener("drop",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.remove("drag");upload(ev.dataTransfer.files)}});
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>700000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}res(d)};im.onerror=()=>rej(new Error("That file isn't a picture this browser can read."));im.src=u})}
+render();
+let fs=null;
+try{firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore()}catch(x){status("The database isn't set up yet.")}
+function connect(code){
+  const P="plans/"+code+"/";
+  db={collection:c=>fs.collection(P+c),doc:p=>fs.doc(P+p)};
+  const timer=setTimeout(()=>{if(!loaded)status("Still reaching your saved plans…")},10000);
+  const ok=()=>{if(!loaded){loaded=true;clearTimeout(timer)}status("Saved automatically. Everyone with the passcode sees changes live.")};
+  const err=()=>status("Lost the connection to your saved plans. Reload to reconnect.");
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();render()},err));
+  db.doc("settings/main").onSnapshot(s=>{S.settings=s.exists?{...s.data()}:{};render()},err);
+  db.doc("looks/main").onSnapshot(s=>{S.looks=s.exists?{...s.data()}:{};render()},err);
+  render();
+}
+async function tryCode(code){
+  if(!fs)return "The database isn't set up yet.";
+  try{await fs.doc("plans/"+code+"/settings/main").get();return ""}
+  catch(x){return x&&x.code=="permission-denied"?"That passcode didn't work.":"Couldn't reach the planner. Check your connection."}
+}
+$("#gf").addEventListener("submit",async ev=>{ev.preventDefault();const code=$("#gp").value.trim();if(!code)return;$("#ge").textContent="Checking…";
+  const m=await tryCode(code);if(m){$("#ge").textContent=m;return}
+  try{localStorage.setItem("wedcode",code)}catch{}$("#gate").remove();connect(code)});
+(async()=>{let c=null;try{c=localStorage.getItem("wedcode")}catch{}
+  if(c&&!(await tryCode(c))){$("#gate").remove();connect(c)}})();
+}
+</script>
+</body></html>
