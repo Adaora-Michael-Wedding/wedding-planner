@@ -143,8 +143,8 @@ function hero(){
     <dt>Guests</dt><dd>${e(s[w+"Guests"])} planned · ${heads(inv(w))} invited · ${heads(inv(w),"Yes")} yes</dd>
     <dt>Venue</dt><dd>${v?e(v.name):cnt?cnt+" under review":"Not started"}</dd>
     <dt>Budget</dt><dd>${$$(b.est)} estimated${n(s[w+"Budget"])?" of "+$$(s[w+"Budget"]):""}</dd></dl></div>`};
-  const fs=[s.whiteDate,s.tradDate].filter(parseD).sort()[0];const first=fs||"2028-05-01";const d=daysTo(first);
-  $("#hero").innerHTML=card("trad")+card("white")+`<div class="wc cd"><span class="k">${fs?"Days until the first celebration":"Days until May 1, 2028"}</span><b>${d==null?"—":d.toLocaleString()}</b><span class="v">${S.tasks.filter(t=>t.done).length} of ${S.tasks.length} tasks done</span></div>`;
+  const first=parseD(s.countdownDate)?s.countdownDate:"2028-05-27";const d=daysTo(first);
+  $("#hero").innerHTML=card("trad")+card("white")+`<div class="wc cd"><span class="k">Days until ${e(parseD(first).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}))}</span><b>${d==null?"—":d.toLocaleString()}</b><span class="v">${S.tasks.filter(t=>t.done).length} of ${S.tasks.length} tasks done</span></div>`;
 }
 function navR(){const v=view();$("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" class="${k==v?"on":""}">${l}</a>`).join("")}
 
