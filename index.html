@@ -166,9 +166,9 @@ overview(){
 },
 venues(){
   const s=set();const vs=S.venues.filter(v=>venW=="all"||v.wedding==venW);
-  const cmp=w=>{const l=S.venues.filter(v=>v.wedding==w).map(v=>({v,m:venueMath(v)}));if(!l.length)return"";const mx=Math.max(...l.map(x=>x.m.total),1);
+  const cmp=w=>{const all=S.venues.filter(v=>v.wedding==w).map(v=>({v,m:venueMath(v)})),l=all.filter(x=>x.m.total>0),pend=all.filter(x=>!(x.m.total>0));if(!all.length)return"";const mx=Math.max(...l.map(x=>x.m.total),1);
     return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>{const fl=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id));return `<div class="vr"><div class="vn"><button class="lnk" data-goto="${e(v.id)}">${e(v.name||"Unnamed")}</button> <span class="note">${m.g} guests</span></div>
-  ${fl.length?`<div class="vf">${fl.map(f=>`<button data-open="${e(f.id)}" title="${e(f.name)}">Open ${e(shortName(f.name))}</button>`).join("")}</div>`:""}<div class="vb"><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><b>${$$(m.total)}</b></div></div>`}).join("")}</div></div>`};
+  ${fl.length?`<div class="vf">${fl.map(f=>`<button data-open="${e(f.id)}" title="${e(f.name)}">Open ${e(shortName(f.name))}</button>`).join("")}</div>`:""}<div class="vb"><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><b>${$$(m.total)}</b></div></div>`}).join("")}</div>${pend.length?`<p class="note" style="margin-top:8px">Pricing pending: ${pend.map(({v})=>`<button class="lnk" data-goto="${e(v.id)}">${e(v.name||"Unnamed")}</button>`).join(", ")}</p>`:""}</div>`};
   return `<h2>Venues</h2><p class="lead">Add each venue you look at and fill in the quote. The math uses the guest count on each venue, or the wedding's planned count if that is blank: food and drink per head (or the minimum spend if that is higher), plus service charge and tax on food and drink, rental and other fees.</p>
   <div class="bar"><div class="seg">${[["all","All"],["trad","Traditional"],["white","White"]].map(([k,l])=>`<button data-venw="${k}" class="${venW==k?"on":""}">${l}</button>`).join("")}</div>
   <button class="p" data-add="venues">Add a venue</button></div>
