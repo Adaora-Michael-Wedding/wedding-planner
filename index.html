@@ -62,7 +62,10 @@ td input,td select{min-height:38px;padding:6px 8px}
 .addc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;margin:8px 0 12px}.addc input[type=color]{padding:2px;height:44px}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
 #board.drag{outline:3px dashed var(--coral)}
-.files{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.files h4{margin:0 0 6px;font-size:16px}.files .who button{min-height:32px;padding:2px 10px;font-size:13px}
+.files{border:1px solid var(--line);border-radius:10px;margin:12px 0 4px;padding:10px 12px;background:var(--bg)}
+.vr{padding:8px 0;border-top:1px solid var(--line)}.vr:first-child{border-top:0}.vn{margin-bottom:5px;line-height:1.35}.vb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.vb b{font-size:15px}
+button.lnk{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}button.lnk:focus-visible{outline:3px solid var(--coral)}
+.card:target,.card.flash{outline:2px solid var(--gold)}.files h4{margin:0 0 6px;font-size:16px}.files .who button{min-height:32px;padding:2px 10px;font-size:13px}
 .note{font-size:13px;color:var(--mute)}
 #status{font-size:13px;color:#f2c9d3;margin-top:14px}
 pre,.scroll{overflow-x:auto}
@@ -162,13 +165,14 @@ overview(){
 venues(){
   const s=set();const vs=S.venues.filter(v=>venW=="all"||v.wedding==venW);
   const cmp=w=>{const l=S.venues.filter(v=>v.wedding==w).map(v=>({v,m:venueMath(v)}));if(!l.length)return"";const mx=Math.max(...l.map(x=>x.m.total),1);
-    return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>`<div class="row"><span>${e(v.name||"Unnamed")} (${m.g})</span><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><span>${$$(m.total)}</span></div>`).join("")}</div></div>`};
+    return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>{const k=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id)).length;return `<div class="vr"><div class="vn"><button class="lnk" data-goto="${e(v.id)}">${e(v.name||"Unnamed")}</button> <span class="note">${m.g} guests${k?` · ${k} file${k>1?"s":""}`:""}</span></div><div class="vb"><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><b>${$$(m.total)}</b></div></div>`}).join("")}</div></div>`};
   return `<h2>Venues</h2><p class="lead">Add each venue you look at and fill in the quote. The math uses the guest count on each venue, or the wedding's planned count if that is blank: food and drink per head (or the minimum spend if that is higher), plus service charge and tax on food and drink, rental and other fees.</p>
   <div class="bar"><div class="seg">${[["all","All"],["trad","Traditional"],["white","White"]].map(([k,l])=>`<button data-venw="${k}" class="${venW==k?"on":""}">${l}</button>`).join("")}</div>
   <button class="p" data-add="venues">Add a venue</button></div>
   <div class="grid" style="margin-bottom:16px">${cmp("trad")}${cmp("white")}</div>
-  <div class="grid">${vs.map(v=>{const m=venueMath(v),c="venues";return `<div class="card">
+  <div class="grid">${vs.map(v=>{const m=venueMath(v),c="venues";return `<div class="card" id="v-${e(v.id)}">
   <div class="bar" style="margin:0;justify-content:space-between"><span class="tag">${W[v.wedding]||""}</span>${delBtn(c,v.id)}</div>
+  ${filesH(v)}
   <div class="f">${fld("Venue name",inp(c,v,"name","text","Venue name"),1)}
   ${fld("For",sel(c,v,"wedding",WOPT))}${fld("Status",sel(c,v,"status",["Idea","Touring","Shortlist","Booked","Passed"]))}
   ${fld("Neighborhood",inp(c,v,"area","text","e.g. Arlington"))}${fld("Max capacity",inp(c,v,"capacity","number"))}${fld("Guest count for this quote",inp(c,v,"guests","number","Planned: "+s[(v.wedding=="trad"?"trad":"white")+"Guests"]),1)}
@@ -176,7 +180,6 @@ venues(){
   ${fld("Food &amp; drink minimum ($)",inp(c,v,"minSpend","number"))}${fld("Service charge (%)",inp(c,v,"servicePct","number"))}
   ${fld("Tax on food &amp; drink (%)",inp(c,v,"taxPct","number"))}${fld("Tax on service charge (%)",inp(c,v,"serviceTaxPct","number"))}${fld("Other fees ($)",inp(c,v,"extras","number"))}
   ${fld("Notes",`<textarea data-c="${c}" data-id="${e(v.id)}" data-f="notes" aria-label="notes">${e(v.notes)}</textarea>`,1)}</div>
-  ${filesH(v)}
   <div class="math"><div><span>Food &amp; drink (${m.g} × ${$$(n(v.perHead))})</span><span>${$$(m.food)}</span></div>
   ${m.minUp?`<div class="bad"><span>Raised to the minimum</span><span>${$$(m.fb)}</span></div>`:""}
   <div><span>Rental</span><span>${$$(n(v.rental))}</span></div><div><span>Service charge</span><span>${$$(m.svc)}</span></div>
@@ -280,6 +283,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
     if(d.del.startsWith("files/")){const f=S.files.find(x=>"files/"+x.id==d.del);if(f)for(let i=0;i<n(f.parts);i++)db.doc("fileparts/"+f.id+"_"+i).delete().catch(()=>{})}
     if(d.del.startsWith("board/")){const p=S.board.find(x=>"board/"+x.id==d.del);}
     write(d.del,r=>r.delete())}
+  else if(d.goto){if(venW!="all"){venW="all";render()}const el=document.getElementById("v-"+d.goto);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2000)}}
   else if(d.open){openFile(d.open,b)}
   else if(d.unseat){write("guests/"+d.unseat,r=>r.update({[d.f]:""}))}
   else if(d.venw){venW=d.venw;render()}else if(d.seatw){seatW=d.seatw;render()}
