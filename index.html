@@ -63,6 +63,8 @@ td input,td select{min-height:38px;padding:6px 8px}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
 #board.drag{outline:3px dashed var(--coral)}
 .files{border:1px solid var(--line);border-radius:10px;margin:12px 0 4px;padding:10px 12px;background:var(--bg)}
+#otoast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--wine);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100% - 32px)}#otoast a{color:#fff;font-weight:600}#otoast button{min-height:36px;padding:4px 10px}
+.vf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.vf button{min-height:36px;padding:4px 12px;font-size:14px;font-weight:500}
 .vr{padding:8px 0;border-top:1px solid var(--line)}.vr:first-child{border-top:0}.vn{margin-bottom:5px;line-height:1.35}.vb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.vb b{font-size:15px}
 button.lnk{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}button.lnk:focus-visible{outline:3px solid var(--coral)}
 .card:target,.card.flash{outline:2px solid var(--gold)}.files h4{margin:0 0 6px;font-size:16px}.files .who button{min-height:32px;padding:2px 10px;font-size:13px}
@@ -165,7 +167,8 @@ overview(){
 venues(){
   const s=set();const vs=S.venues.filter(v=>venW=="all"||v.wedding==venW);
   const cmp=w=>{const l=S.venues.filter(v=>v.wedding==w).map(v=>({v,m:venueMath(v)}));if(!l.length)return"";const mx=Math.max(...l.map(x=>x.m.total),1);
-    return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>{const k=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id)).length;return `<div class="vr"><div class="vn"><button class="lnk" data-goto="${e(v.id)}">${e(v.name||"Unnamed")}</button> <span class="note">${m.g} guests${k?` · ${k} file${k>1?"s":""}`:""}</span></div><div class="vb"><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><b>${$$(m.total)}</b></div></div>`}).join("")}</div></div>`};
+    return `<div class="card"><h3>${W[w]}: estimated totals</h3><div class="rows">${l.sort((a,b)=>a.m.total-b.m.total).map(({v,m})=>{const fl=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id));return `<div class="vr"><div class="vn"><button class="lnk" data-goto="${e(v.id)}">${e(v.name||"Unnamed")}</button> <span class="note">${m.g} guests</span></div>
+  ${fl.length?`<div class="vf">${fl.map(f=>`<button data-open="${e(f.id)}" title="${e(f.name)}">Open ${e(shortName(f.name))}</button>`).join("")}</div>`:""}<div class="vb"><div class="track"><div class="fill ${w=="white"?"g":""}" style="width:${m.total/mx*100}%"></div></div><b>${$$(m.total)}</b></div></div>`}).join("")}</div></div>`};
   return `<h2>Venues</h2><p class="lead">Add each venue you look at and fill in the quote. The math uses the guest count on each venue, or the wedding's planned count if that is blank: food and drink per head (or the minimum spend if that is higher), plus service charge and tax on food and drink, rental and other fees.</p>
   <div class="bar"><div class="seg">${[["all","All"],["trad","Traditional"],["white","White"]].map(([k,l])=>`<button data-venw="${k}" class="${venW==k?"on":""}">${l}</button>`).join("")}</div>
   <button class="p" data-add="venues">Add a venue</button></div>
@@ -254,7 +257,7 @@ function render(){
   const a=document.activeElement;if(a&&$("#main").contains(a)&&a.matches("input,select,textarea")&&a.id!="gq"){dirty=true;return}
   dirty=false;const v=view();
   const gq=a&&a.id=="gq"?[a.selectionStart]:null;
-  $("#main").innerHTML=R[v]();
+  $("#main").innerHTML=R[v]();if(v=="venues")setTimeout(prefetch,800);
   if(gq){const g=$("#gq");g.focus();g.setSelectionRange(gq[0],gq[0])}
 }
 document.addEventListener("focusout",()=>setTimeout(()=>{if(dirty)render()},0));
@@ -303,6 +306,7 @@ document.addEventListener("change",ev=>{if(ev.target.id=="up"){upload(ev.target.
 document.addEventListener("dragover",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.add("drag")}});
 document.addEventListener("dragleave",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b)b.classList.remove("drag")});
 document.addEventListener("drop",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.remove("drag");upload(ev.dataTransfer.files)}});
+const shortName=x=>{x=String(x).replace(/\.[a-z0-9]+$/i,"");return x.length>28?x.slice(0,26)+"…":x};
 const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
 function filesH(v){
   const fl=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id)).sort((a,b)=>n(a.created)-n(b.created));
@@ -327,11 +331,24 @@ async function attach(vid,files){
     render();
   }
 }
-async function openFile(id,btn){
-  const f=S.files.find(x=>x.id==id);if(!f)return;const w=window.open("","_blank");const t=btn.textContent;btn.textContent="Loading…";
-  try{let b64="";for(let i=0;i<n(f.parts);i++){const s=await db.doc("fileparts/"+id+"_"+i).get();b64+=s.exists?s.data().d:""}
+const blobs={},loading={};
+function loadFile(id){
+  if(blobs[id])return Promise.resolve(blobs[id]);if(loading[id])return loading[id];
+  const f=S.files.find(x=>x.id==id);if(!f)return Promise.reject(new Error("missing"));
+  return loading[id]=(async()=>{let b64="";for(let i=0;i<n(f.parts);i++){const s=await db.doc("fileparts/"+id+"_"+i).get();b64+=s.exists?s.data().d:""}
     const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    const url=URL.createObjectURL(new Blob([u],{type:f.type}));if(w)w.location=url;else location.href=url;}
+    return blobs[id]=URL.createObjectURL(new Blob([u],{type:f.type}))})().finally(()=>{delete loading[id]});
+}
+let prefetched=false;
+function prefetch(){if(prefetched||!db||!S.files.length)return;prefetched=true;
+  (async()=>{for(const f of S.files.slice().sort((a,b)=>n(a.size)-n(b.size))){try{await loadFile(f.id)}catch(x){}}})()}
+function openToast(url,name){let t=document.getElementById("otoast");if(!t){t=document.createElement("div");t.id="otoast";document.body.appendChild(t)}
+  t.innerHTML="";const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Tap to open "+name;const x=document.createElement("button");x.textContent="Close";x.onclick=()=>t.remove();a.onclick=()=>setTimeout(()=>t.remove(),300);t.append(a,x)}
+async function openFile(id,btn){
+  const f=S.files.find(x=>x.id==id);if(!f)return;
+  if(blobs[id]){const w=window.open(blobs[id],"_blank");if(!w)openToast(blobs[id],f.name);return}
+  const w=window.open("","_blank");const t=btn.textContent;btn.textContent="Loading…";
+  try{const url=await loadFile(id);if(w&&!w.closed){try{w.location.href=url}catch(x){w.close();openToast(url,f.name)}}else openToast(url,f.name)}
   catch(x){if(w)w.close();status("Couldn't open that file.")}
   btn.textContent=t;
 }
