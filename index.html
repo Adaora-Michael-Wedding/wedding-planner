@@ -120,8 +120,8 @@ const daysTo=s=>{const d=parseD(s);if(!d)return null;const t=new Date();t.setHou
 function venueMath(v){
   const g=n(v.guests)||n(set()[v.wedding=="trad"?"tradGuests":"whiteGuests"]);
   const food=n(v.perHead)*g, fb=Math.max(food,n(v.minSpend)), svc=fb*n(v.servicePct)/100;
-  const tax=fb*n(v.taxPct)/100, total=n(v.rental)+fb+svc+tax+n(v.extras);
-  return {g,food,fb,svc,tax,total,per:g?total/g:0,fits:!n(v.capacity)||n(v.capacity)>=g,minUp:fb>food};
+  const tax=fb*n(v.taxPct)/100, stax=svc*n(v.serviceTaxPct)/100, total=n(v.rental)+fb+svc+tax+stax+n(v.extras);
+  return {g,food,fb,svc,tax,stax,total,per:g?total/g:0,fits:!n(v.capacity)||n(v.capacity)>=g,minUp:fb>food};
 }
 const budTot=w=>S.budget.filter(b=>b.wedding==w||b.wedding=="both").reduce((a,b)=>{const k=b.wedding=="both"?.5:1;a.est+=n(b.est)*k;a.act+=n(b.actual)*k;a.paid+=n(b.paid)*k;return a},{est:0,act:0,paid:0});
 const inv=w=>S.guests.filter(g=>g.invite==w||g.invite=="both");
@@ -173,12 +173,12 @@ venues(){
   ${fld("Neighborhood",inp(c,v,"area","text","e.g. Arlington"))}${fld("Max capacity",inp(c,v,"capacity","number"))}${fld("Guest count for this quote",inp(c,v,"guests","number","Planned: "+s[(v.wedding=="trad"?"trad":"white")+"Guests"]),1)}
   ${fld("Rental fee ($)",inp(c,v,"rental","number"))}${fld("Food &amp; drink per guest ($)",inp(c,v,"perHead","number"))}
   ${fld("Food &amp; drink minimum ($)",inp(c,v,"minSpend","number"))}${fld("Service charge (%)",inp(c,v,"servicePct","number"))}
-  ${fld("Tax (%)",inp(c,v,"taxPct","number"))}${fld("Other fees ($)",inp(c,v,"extras","number"))}
+  ${fld("Tax on food &amp; drink (%)",inp(c,v,"taxPct","number"))}${fld("Tax on service charge (%)",inp(c,v,"serviceTaxPct","number"))}${fld("Other fees ($)",inp(c,v,"extras","number"))}
   ${fld("Notes",`<textarea data-c="${c}" data-id="${e(v.id)}" data-f="notes" aria-label="notes">${e(v.notes)}</textarea>`,1)}</div>
   <div class="math"><div><span>Food &amp; drink (${m.g} × ${$$(n(v.perHead))})</span><span>${$$(m.food)}</span></div>
   ${m.minUp?`<div class="bad"><span>Raised to the minimum</span><span>${$$(m.fb)}</span></div>`:""}
   <div><span>Rental</span><span>${$$(n(v.rental))}</span></div><div><span>Service charge</span><span>${$$(m.svc)}</span></div>
-  <div><span>Tax on food &amp; drink</span><span>${$$(m.tax)}</span></div><div><span>Other fees</span><span>${$$(n(v.extras))}</span></div>
+  <div><span>Tax on food &amp; drink</span><span>${$$(m.tax)}</span></div>${m.stax?`<div><span>Tax on service charge</span><span>${$$(m.stax)}</span></div>`:""}<div><span>Other fees</span><span>${$$(n(v.extras))}</span></div>
   <div class="t"><span>Estimated total</span><span>${$$(m.total)}</span></div>
   <div><span>Per guest</span><span>${$$(m.per)}</span></div>
   <div class="${m.fits?"ok":"bad"}"><span>Capacity</span><span>${n(v.capacity)?(m.fits?"Fits "+m.g:"Too small by "+(m.g-n(v.capacity))):"Not entered"}</span></div></div></div>`}).join("")||`<div class="card"><p>No venues yet. Add the first one you're considering and enter its quote.</p></div>`}</div>`;
