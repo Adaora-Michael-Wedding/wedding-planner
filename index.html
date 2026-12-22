@@ -62,6 +62,7 @@ td input,td select{min-height:38px;padding:6px 8px}
 .addc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;margin:8px 0 12px}.addc input[type=color]{padding:2px;height:44px}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
 #board.drag{outline:3px dashed var(--coral)}
+.files{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.files h4{margin:0 0 6px;font-size:16px}.files .who button{min-height:32px;padding:2px 10px;font-size:13px}
 .note{font-size:13px;color:var(--mute)}
 #status{font-size:13px;color:#f2c9d3;margin-top:14px}
 pre,.scroll{overflow-x:auto}
@@ -103,8 +104,8 @@ header,main{position:relative;z-index:1}
 {
 const VIEWS=[["overview","Overview"],["venues","Venues"],["budget","Budget"],["tasks","Timeline"],["guests","Guests"],["seating","Seating"],["looks","Looks"]];
 const W={white:"White wedding",trad:"Traditional wedding"};
-const COLS=["venues","budget","tasks","guests","tables","board"];
-const S={board:[],venues:[],budget:[],tasks:[],guests:[],tables:[],settings:{},looks:{}};
+const COLS=["venues","budget","tasks","guests","tables","board","files"];
+const S={files:[],board:[],venues:[],budget:[],tasks:[],guests:[],tables:[],settings:{},looks:{}};
 const DEF={whiteDate:"",tradDate:"",whiteGuests:165,tradGuests:500,whiteBudget:0,tradBudget:0};
 let db=null,assets=null,upMsg="",dirty=false,seatW="white",venW="all",gFilter="",loaded=false;
 const $=s=>document.querySelector(s);
@@ -175,6 +176,7 @@ venues(){
   ${fld("Food &amp; drink minimum ($)",inp(c,v,"minSpend","number"))}${fld("Service charge (%)",inp(c,v,"servicePct","number"))}
   ${fld("Tax on food &amp; drink (%)",inp(c,v,"taxPct","number"))}${fld("Tax on service charge (%)",inp(c,v,"serviceTaxPct","number"))}${fld("Other fees ($)",inp(c,v,"extras","number"))}
   ${fld("Notes",`<textarea data-c="${c}" data-id="${e(v.id)}" data-f="notes" aria-label="notes">${e(v.notes)}</textarea>`,1)}</div>
+  ${filesH(v)}
   <div class="math"><div><span>Food &amp; drink (${m.g} × ${$$(n(v.perHead))})</span><span>${$$(m.food)}</span></div>
   ${m.minUp?`<div class="bad"><span>Raised to the minimum</span><span>${$$(m.fb)}</span></div>`:""}
   <div><span>Rental</span><span>${$$(n(v.rental))}</span></div><div><span>Service charge</span><span>${$$(m.svc)}</span></div>
@@ -275,8 +277,10 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
   if(d.add){if(!db){status("Not connected, so new items can't be saved right now.");return}db.collection(d.add).add(NEW[d.add]()).catch(()=>status("Couldn't add that. Try again."))}
   else if(d.addtable){const k=S.tables.filter(t=>t.wedding==seatW).length+1;db&&db.collection("tables").add({name:"Table "+k,seats:seatW=="trad"?10:8,wedding:seatW}).catch(()=>status("Couldn't add that."))}
   else if(d.del){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Confirm";setTimeout(()=>{b.classList.remove("arm");b.textContent="Remove"},3000);return}
+    if(d.del.startsWith("files/")){const f=S.files.find(x=>"files/"+x.id==d.del);if(f)for(let i=0;i<n(f.parts);i++)db.doc("fileparts/"+f.id+"_"+i).delete().catch(()=>{})}
     if(d.del.startsWith("board/")){const p=S.board.find(x=>"board/"+x.id==d.del);}
     write(d.del,r=>r.delete())}
+  else if(d.open){openFile(d.open,b)}
   else if(d.unseat){write("guests/"+d.unseat,r=>r.update({[d.f]:""}))}
   else if(d.venw){venW=d.venw;render()}else if(d.seatw){seatW=d.seatw;render()}
   else if(d.addcol){const k=d.addcol,hex=$("#c-"+k).value,nm=$("#n-"+k).value.trim();const cur=Array.isArray(S.looks[k+"Colors"])?S.looks[k+"Colors"]:[];saveLooks({[k+"Colors"]:[...cur,{hex,name:nm||hex}]})}
@@ -295,6 +299,39 @@ document.addEventListener("change",ev=>{if(ev.target.id=="up"){upload(ev.target.
 document.addEventListener("dragover",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.add("drag")}});
 document.addEventListener("dragleave",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b)b.classList.remove("drag")});
 document.addEventListener("drop",ev=>{const b=ev.target.closest&&ev.target.closest("#board");if(b){ev.preventDefault();b.classList.remove("drag");upload(ev.dataTransfer.files)}});
+const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+function filesH(v){
+  const fl=S.files.filter(f=>Array.isArray(f.venues)&&f.venues.includes(v.id)).sort((a,b)=>n(a.created)-n(b.created));
+  const link=String(v.link||"");
+  return `<div class="files"><h4>Quotes and files</h4>
+  ${fl.map(f=>`<div class="who"><span>${e(f.name)} <span class="note">${fmtSize(n(f.size))}</span></span><span><button data-open="${e(f.id)}">Open</button> ${delBtn("files",f.id)}</span></div>`).join("")||`<p class="note">No files yet.</p>`}
+  ${link.startsWith("https://")?`<div class="who"><span>Website link</span><a href="${e(link)}" target="_blank" rel="noopener">Open link</a></div>`:""}
+  <div class="f" style="margin:8px 0 0">${fld("Link (website, Google Drive, email)",inp("venues",v,"link","url","https://"),1)}</div>
+  <label class="btn" style="display:inline-flex;align-items:center;margin-top:8px;font-size:15px;color:var(--ink)">Attach files<input type="file" data-attach="${e(v.id)}" multiple hidden></label>
+  ${fileMsg[v.id]?`<p class="note">${e(fileMsg[v.id])}</p>`:""}</div>`;
+}
+const fileMsg={};const CH=700000;
+async function attach(vid,files){
+  for(const f of files){
+    if(f.size>15e6){fileMsg[vid]=f.name+" is over 15 MB, so it wasn't attached.";render();continue}
+    fileMsg[vid]="Uploading "+f.name+"…";render();
+    try{const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(f)});
+      const id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),parts=Math.ceil(b64.length/CH);
+      for(let i=0;i<parts;i++)await db.doc("fileparts/"+id+"_"+i).set({d:b64.slice(i*CH,(i+1)*CH)});
+      await db.doc("files/"+id).set({name:f.name,type:f.type||"application/octet-stream",size:f.size,parts,venues:[vid],created:Date.now()});
+      fileMsg[vid]="";}catch(x){fileMsg[vid]="Couldn't upload "+f.name+". Try again."}
+    render();
+  }
+}
+async function openFile(id,btn){
+  const f=S.files.find(x=>x.id==id);if(!f)return;const w=window.open("","_blank");const t=btn.textContent;btn.textContent="Loading…";
+  try{let b64="";for(let i=0;i<n(f.parts);i++){const s=await db.doc("fileparts/"+id+"_"+i).get();b64+=s.exists?s.data().d:""}
+    const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:f.type}));if(w)w.location=url;else location.href=url;}
+  catch(x){if(w)w.close();status("Couldn't open that file.")}
+  btn.textContent=t;
+}
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.attach){attach(t.dataset.attach,[...t.files]);t.value=""}},true);
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>700000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}res(d)};im.onerror=()=>rej(new Error("That file isn't a picture this browser can read."));im.src=u})}
 render();
 let fs=null;
